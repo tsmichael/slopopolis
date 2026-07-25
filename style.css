@@ -1,0 +1,342 @@
+/* ── Design tokens ──────────────────────────────────────────── */
+:root {
+  --felt-dark:    #0a3626;
+  --felt-mid:     #0f4a37;
+  --felt-vignette:#051b12;
+  --gold:         #c9a15a;
+  --gold-bright:  #eecd85;
+  --cream:        #f3ecdd;
+  --cream-dim:    #c9c0ab;
+  --red-suit:     #c23b3b;
+  --card-face:    #fbf8f2;
+  --ink:          #20201b;
+  --win:          #8fd19e;
+  --lose:         #e08787;
+  --push:         #e8c77a;
+}
+
+/* ── Reset & base ───────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Manrope', sans-serif;
+  background: var(--felt-dark);
+  color: var(--cream);
+}
+
+body {
+  background: radial-gradient(
+    ellipse at 50% -10%,
+    var(--felt-mid) 0%,
+    var(--felt-dark) 55%,
+    var(--felt-vignette) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+  user-select: none;
+}
+
+/* Subtle gold lattice watermark */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image:
+    repeating-linear-gradient( 45deg, transparent 0 38px, var(--gold) 38px 39px, transparent 39px 78px),
+    repeating-linear-gradient(-45deg, transparent 0 38px, var(--gold) 38px 39px, transparent 39px 78px);
+  pointer-events: none;
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.brand {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: 0.3px;
+  color: var(--gold-bright);
+}
+
+.brand span {
+  color: var(--cream-dim);
+  font-size: 11px;
+  display: block;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+.balance {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(201, 161, 90, 0.35);
+  padding: 7px 12px 7px 8px;
+  border-radius: 999px;
+}
+
+.chip-icon   { width: 20px; height: 20px; flex: none; }
+.balance-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gold-bright);
+}
+
+/* ── Table area ─────────────────────────────────────────────── */
+.table {
+  flex: 1;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px 14px 6px;
+  min-height: 0;
+}
+
+.hand-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 118px;
+  justify-content: center;
+}
+
+.hand-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--cream-dim);
+}
+
+.hand-label .score {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--gold-bright);
+  font-size: 13px;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 1px 8px;
+  border-radius: 8px;
+  letter-spacing: 0;
+}
+
+.cards {
+  display: flex;
+  gap: -10px;
+  min-height: 84px;
+  align-items: flex-start;
+}
+
+/* ── Cards ──────────────────────────────────────────────────── */
+.card {
+  width: 56px;
+  height: 80px;
+  border-radius: 7px;
+  background: var(--card-face);
+  color: var(--ink);
+  margin-left: -18px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,0,0,0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px 5px;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+  position: relative;
+  transform-origin: center bottom;
+  animation: dealIn 0.32s cubic-bezier(.2,.9,.3,1.2) both;
+}
+
+.card:first-child { margin-left: 0; }
+.card.red         { color: var(--red-suit); }
+.card .corner     { font-size: 13px; line-height: 1; }
+.card .corner.bottom { align-self: flex-end; transform: rotate(180deg); }
+
+.card .pip {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 22px;
+}
+
+.card.back {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--felt-mid) 0 6px,
+    #0c3f2f 6px 12px
+  );
+  border: 2px solid var(--gold);
+}
+
+@keyframes dealIn {
+  from { opacity: 0; transform: translateY(-26px) rotate(-8deg); }
+  to   { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+/* ── Divider & banner ───────────────────────────────────────── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px;
+  color: var(--gold);
+  opacity: 0.55;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.divider svg { width: 16px; height: 16px; }
+
+.banner {
+  text-align: center;
+  min-height: 26px;
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.3px;
+  transition: opacity 0.25s;
+}
+
+.banner.win  { color: var(--win); }
+.banner.lose { color: var(--lose); }
+.banner.push { color: var(--push); }
+
+/* ── Bottom rail ────────────────────────────────────────────── */
+.rail {
+  position: relative;
+  z-index: 2;
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,0.28) 40%);
+}
+
+.bet-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.bet-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--cream-dim);
+  min-width: 88px;
+  text-align: center;
+}
+
+.bet-display b { color: var(--gold-bright); font-size: 16px; }
+
+/* ── Chip buttons ───────────────────────────────────────────── */
+.chip-rail { display: flex; gap: 10px; justify-content: center; }
+
+.chip {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--cream);
+  position: relative;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.45);
+  transition: transform 0.12s;
+}
+
+.chip:active { transform: scale(0.9); }
+
+.chip::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255,255,255,0.5);
+}
+
+.chip.c25   { background: radial-gradient(circle at 35% 30%, #3f7a5e, #1c4a35); }
+.chip.c100  { background: radial-gradient(circle at 35% 30%, #b3403f, #7a1e1e); }
+.chip.c500  { background: radial-gradient(circle at 35% 30%, #2b2b2b, #050505); color: var(--gold-bright); }
+.chip.clear { background: radial-gradient(circle at 35% 30%, #6b6b6b, #333); }
+.chip:disabled { opacity: 0.35; cursor: default; }
+
+/* ── Action buttons ─────────────────────────────────────────── */
+.actions { display: flex; gap: 8px; }
+
+.btn {
+  flex: 1;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 8px;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: transform 0.1s, filter 0.15s;
+}
+
+.btn:active   { transform: scale(0.96); }
+.btn:disabled { opacity: 0.32; cursor: default; }
+
+.btn.primary {
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  color: #1c1305;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+}
+
+.btn.ghost {
+  background: rgba(255,255,255,0.08);
+  color: var(--cream);
+  border: 1px solid rgba(255,255,255,0.14);
+}
+
+.btn.danger {
+  background: rgba(194,59,59,0.18);
+  color: var(--lose);
+  border: 1px solid rgba(194,59,59,0.4);
+}
+
+.hint {
+  text-align: center;
+  font-size: 11px;
+  color: var(--cream-dim);
+  margin-top: 8px;
+  opacity: 0.7;
+}

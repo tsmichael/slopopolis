@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Blackjack</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    Blackjack
+    <span>Dealer stands on 17 · Blackjack pays 3:2</span>
+  </div>
+  <div class="balance">
+    <svg class="chip-icon" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="10" fill="#c9a15a"/>
+      <circle cx="12" cy="12" r="10" stroke="#f3ecdd" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <circle cx="12" cy="12" r="4" fill="#0a3626"/>
+    </svg>
+    <span class="balance-num" id="balanceNum">1000</span>
+  </div>
+</header>
+
+<div class="table">
+  <div class="hand-zone">
+    <div class="hand-label">Dealer <span class="score" id="dealerScore">—</span></div>
+    <div class="cards" id="dealerCards"></div>
+  </div>
+
+  <div>
+    <div class="divider">
+      <svg viewBox="0 0 24 24" fill="#c9a15a">
+        <path d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z"/>
+      </svg>
+    </div>
+    <div class="banner" id="banner"></div>
+  </div>
+
+  <div class="hand-zone">
+    <div class="cards" id="playerCards"></div>
+    <div class="hand-label">You <span class="score" id="playerScore">—</span></div>
+  </div>
+</div>
+
+<div class="rail">
+  <div class="bet-row">
+    <div class="chip-rail" id="chipRail">
+      <button class="chip clear" data-v="clear">CLR</button>
+      <button class="chip c25"   data-v="25">25</button>
+      <button class="chip c100"  data-v="100">100</button>
+      <button class="chip c500"  data-v="500">500</button>
+    </div>
+  </div>
+  <div class="bet-row" style="margin-bottom:10px;">
+    <div class="bet-display">Bet <b id="betNum">0</b></div>
+  </div>
+  <div class="actions" id="actions">
+    <button class="btn primary" id="dealBtn">Deal</button>
+  </div>
+  <div class="hint" id="hint">Tap chips to set your bet, then deal</div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
