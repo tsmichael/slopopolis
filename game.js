@@ -1,45 +1,10 @@
 /**
  * Blackjack — Telegram Mini App
- * game.js: all game logic, rendering, Telegram + Supabase integration
+ * game.js: all game logic, rendering, Telegram integration
  */
 
 (function () {
   'use strict';
-
-  // ── Supabase config ─────────────────────────────────────────
-  // Replace these two values with your own from:
-  //   Supabase Dashboard → Project Settings → API
-  const SUPABASE_URL      = 'https://YOUR_PROJECT.supabase.co';
-  const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
-  console.log('here we go again')
-  // Minimal Supabase REST helper (no npm needed)
-  const db = {
-    
-    async getPlayer(userId) {
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/players?user_id=eq.${userId}&select=*`,
-        { headers: supaHeaders() }
-      );
-      const rows = await res.json();
-      return rows[0] || null;
-    },
-
-    async upsertPlayer(userId, username, fields) {
-      await fetch(`${SUPABASE_URL}/rest/v1/players`, {
-        method: 'POST',
-        headers: { ...supaHeaders(), 'Prefer': 'resolution=merge-duplicates' },
-        body: JSON.stringify({ user_id: userId, username, ...fields }),
-      });
-    },
-  };
-
-  function supaHeaders() {
-    return {
-      'apikey':        SUPABASE_ANON_KEY,
-      'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-      'Content-Type':  'application/json',
-    };
-  }
 
   // ── Telegram WebApp integration ─────────────────────────────
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -70,43 +35,48 @@
     ? tg.initDataUnsafe.user
     : { id: 0, username: 'local_test' };   // fallback for local browser testing
 
-  // ── Persistence (Supabase → in-memory fallback) ──────────────
+  // ── Persistence (localStorage → in-memory fallback) ──────────
   let balance  = 1000;
   let gamesPlayed = 0;
   let gamesWon    = 0;
 
-  async function loadBalance(cb) {
-    if (tgUser.id === 0) { cb(); return; }   // local dev — skip DB
+  function storageKey(userId) {
+    return `blackjack_player_${userId}`;
+  }
+
+  function loadBalance(cb) {
+    if (tgUser.id === 0) { cb(); return; }   // local dev — skip persistence
     try {
-      const player = await db.getPlayer(tgUser.id);
-      if (player) {
+      const raw = localStorage.getItem(storageKey(tgUser.id));
+      if (raw) {
+        const player = JSON.parse(raw);
         balance     = player.balance;
         gamesPlayed = player.games;
         gamesWon    = player.wins;
       } else {
-        // First visit — create the row
-        await db.upsertPlayer(tgUser.id, tgUser.username || null, {
+        // First visit — create the record
+        localStorage.setItem(storageKey(tgUser.id), JSON.stringify({
           balance: 1000, games: 0, wins: 0,
-        });
+        }));
       }
     } catch (err) {
-      console.warn('Supabase load failed, using defaults:', err);
+      console.warn('Local storage load failed, using defaults:', err);
     }
     cb();
   }
 
-  async function saveBalance(won) {
-    if (tgUser.id === 0) return;   // local dev — skip DB
+  function saveBalance(won) {
+    if (tgUser.id === 0) return;   // local dev — skip persistence
     gamesPlayed++;
     if (won) gamesWon++;
     try {
-      await db.upsertPlayer(tgUser.id, tgUser.username || null, {
+      localStorage.setItem(storageKey(tgUser.id), JSON.stringify({
         balance: balance,
         games:   gamesPlayed,
         wins:    gamesWon,
-      });
+      }));
     } catch (err) {
-      console.warn('Supabase save failed:', err);
+      console.warn('Local storage save failed:', err);
     }
   }
 
